@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1216">
+<title>検証ラボ - 配達判定アシスト</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<style>
+body{padding-bottom:30px}
+#cardWrap{position:fixed;inset:0;background:#fff;z-index:20;display:none;align-items:center;justify-content:center}
+#cardWrap.show{display:flex}#cardWrap canvas{width:100%;max-width:520px;height:auto}
+#cardWrap .close{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;width:auto}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px}
+.log{font-family:ui-monospace,monospace;font-size:12px;max-height:200px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px}
+.res button{width:auto}
+</style>
+</head>
+<body>
+<header><div class="brand">検証ラボ</div><a href="index.html"><button class="s">アプリへ戻る</button></a></header>
+<main>
+<div class="card" style="padding:10px"><b>移動：</b> <a href="#v5">V5 ツーサポ共有形式</a> ・ <a href="#v6">V6 ショートカット</a> ・ <a href="#v4">V4 音声</a> ・ <a href="#v3">V3 画面共有</a> ・ <a href="#v7">V7 自動化</a> ・ <a href="#v1">V1 合成カード</a></div>
+<div class="warn">ここでは<b>Uberの実画面を使いません</b>。合成カード・公開施設・テスト音声だけで、iPhone 17 Pro／iOS 27.2.1上で機能が動くかを確かめます。各試験の最後に結果ボタンを押すと端末内に記録されます（画像や読取全文は保存しません）。</div>
+
+<div class="card" id="v1"><h2>V1 合成案件カード</h2>
+<p class="mut">検証用の架空カードを全画面表示します。スクリーンショットを撮り、ショートカット（V6）やOCR試験に使います。Uberのデザインを模したものではありません。</p>
+<div class="row"><select id="cv"><option value="T019">T019 ¥1,250／25分／5.6km</option><option value="T033">T033 ¥900／30分／9km</option><option value="T020">T020 全角＋時刻近接</option><option value="T025">T025 追加 +¥500/+5分/+1km</option><option value="T030">T030 買い物（未対応）</option><option value="NAV">ナビ試験：お届け中（東京都庁の住所）</option><option value="rnd">ランダム</option></select>
+<select id="ct"><option value="light">明るい背景</option><option value="dark">暗い背景</option></select></div>
+<button class="b" id="showCard">全画面で表示</button>
+<button class="s" id="saveCard">画像として保存（写真へ）</button>
+<p class="mut" id="cardTruth"></p></div>
+
+<div class="card" id="v2"><h2>V2 端末内OCRの精度・速度（合成カード）</h2>
+<p class="mut">ブラウザ内OCR（Tesseract.js・日本語）で合成カードを読み、解析と判定まで計測します。初回のみOCRエンジンと日本語モデル（数MB）を公開CDN（jsdelivr／tessdata）から取得します。画像は外部へ送りません。Wi-Fiで実施してください。</p>
+<div class="row"><div><label>枚数</label><input id="ocrN" inputmode="numeric" value="30"></div><div><label>　</label><button class="b" id="ocrRun">開始</button></div></div>
+<div id="ocrOut" class="log">未実施</div>
+<div class="res" data-id="G-OCR-SYN"></div></div>
+
+<div class="card" id="v3"><h2>V3 画面共有の継続（G-WEB27）</h2>
+<p class="mut">手順：①下の「画面共有を開始」→ iOSの確認で共有を許可 ②「OCRも動かす」をONにした場合、V1で保存した合成カード画像を写真アプリで開く ③5分（可能なら30分）後にこの画面へ戻る。他アプリ前面でもフレームが届いたか、読み上げが聞こえたかを確認します。フレームは縮小して数値化するだけで保存しません。</p>
+<label><input type="checkbox" id="shOcr" style="width:auto"> OCRも動かす（V2のエンジンを使用・同時1件・最新1枚）</label>
+<label><input type="checkbox" id="shSpeak" style="width:auto" checked> 合成カードを認識したら読み上げる</label>
+<button class="b" id="shStart">画面共有を開始</button><button class="b sec" id="shStop">停止して集計</button>
+<div id="shOut" class="log">未実施</div>
+<div class="res" data-id="T014"></div><div class="res" data-id="T015"></div></div>
+
+<div class="card" id="v4"><h2>V4 音声の継続（G-AUDIO）</h2>
+<p class="mut">ヘルメットのBluetoothスピーカーを接続して試します。ここでは<b>PWAの読み上げ</b>が別アプリ前面でも続くかを、15秒ごとの番号読み上げで確かめます（最長5分）。無音再生で常駐させる方法は使いません。</p>
+<p class="mut"><b>ツーサポとの共存試験（ショートカット①を使用・停車中）</b>：①ツーサポで目的地を設定し案内を開始（開始時の案内音声が流れる）→ 案内音声の途中でアクションボタン ②音声の重なり方を記録：A 両方聞こえる（判定音声中はナビが小さくなる）／B 判定がナビを途切れさせる／C 判定が鳴らない ③逆順（判定の読み上げ中にツーサポの音声確認を押す）も試す ④消音スイッチON・集中モード（運転）でも繰り返す。Bの場合は短文のままにし、ツーサポ側の音量を上げる・判定は停車中だけ押す運用にします。</p>
+<button class="b" id="auStart">開始</button><button class="b sec" id="auStop">停止</button>
+<div id="auOut" class="log">未実施</div>
+<div class="res" data-id="T057"></div><div class="res" data-id="T058"></div></div>
+
+<div class="card" id="v5"><h2>V5 ツーサポ共有形式テスター（G-NAV）</h2>
+<p class="mut">実機で確認済み：Googleマップの「共有」→ツーリングサポーター → 検索結果の一番上に正しい場所 → タップで目的地に反映。ここでは<b>Googleマップを経由せず</b>、同じ宛先を16の形式で共有し、どれが正しく認識されるかを調べます。各形式で「送る」→ 共有先で「ツーリングサポーター」→ 結果ボタンを押してください（停車中）。</p>
+<div class="warn" style="background:transparent;border:1px solid var(--line);color:inherit"><b>採用形式（実機成功・複数住所）</b>：<code>https://maps.google.com/?q=（URLエンコードした住所）</code>。ショートカット「URL」→「共有」で確認済み。<br>下の2つは<b>未確認</b>です。それぞれ試して記録してください。</div>
+<button class="b" id="pwaShare">PWAから採用形式で共有（Web Share）</button>
+<div class="res" data-id="NAV-PWA" data-opts="共有先に出ない,一覧に出ない,1件・正しい住所,目的地反映"></div>
+<p class="mut">Scriptable：Scriptableで「UED」→「Scriptableからの共有試験（未確認の経路）」を実行し、結果をここに記録。</p>
+<div class="res" data-id="NAV-SCRIPTABLE" data-opts="共有先に出ない,一覧に出ない,1件・正しい住所,目的地反映"></div>
+<h3>その他の形式（参考・比較用）</h3>
+<label>試験宛先（公開施設）</label><select id="nvDest"></select>
+<p class="mut" id="nvInfo"></p>
+<div id="fmtList"></div>
+<h3>集計</h3><div id="fmtSum" class="log">未実施</div>
+<p class="mut">配達先は「住所だけ」の場合が多いため、<b>住所だけで作れる形式</b>（住所・住所のGoogleマップURL・place形式・住所＋URL・AppleマップURL）の結果が特に重要です。</p>
+
+<h3>Googleマップを経由する場合（③ 最少操作の確認）</h3>
+<p class="mut">G1：ボタン1回でGoogleマップが宛先を表示 →「共有」→ ツーサポ → 一番上をタップ（自作アプリ→Googleマップ→ツーサポ）。<br>G2：Uber Driverアプリのナビ設定をGoogleマップにし、配達中の「ナビ」ボタンで開いたGoogleマップから共有できるか（Uberの正規機能だけを使う。画面の読み取りなし）。操作回数をメモしてください。</p>
+<button class="s" data-nv="gAppAddr">G1 Googleマップで住所を開く</button><button class="s" data-nv="gAppName">G1' 施設名＋住所で開く</button>
+<div class="res" data-id="NAV-G1" data-opts="一番上が正しい,目的地反映,失敗"></div>
+<div class="res" data-id="NAV-G2" data-opts="共有できた,経路画面から共有できない,未実施"></div>
+<h3>ショートカットのアプリ固有アクション</h3>
+<p class="mut">ショートカットApp →「アクションを追加」→「ツーリング」で検索し、出てきたアクション名をメモ欄へ（0件なら「なし」）。</p>
+<div class="res" data-id="NAV-M9" data-opts="目的地を渡せるアクションあり,起動のみ,なし"></div>
+</div>
+
+<div class="card" id="v6"><h2>V6 ショートカット「配達アシスト」（判定の速度と正確さ）</h2>
+<p class="mut">作り方は <a href="setup.html">導入ガイド</a> の手順5。iPhone標準の文字認識（画像からテキストを抽出）で画面を読み、Scriptableの「UED」で判定し、ショートカットの読み上げでヘルメットに流します。Uberを前面に出したままアクションボタン1回で動く設計です。<b>V1の合成カードで試してください</b>（G-UBER未確認の間、合成カード以外は解析しません）。</p>
+<pre>計測（各10回、V1の合成カードを全画面表示）：
+1) アクションボタン→読み上げ開始の秒数（ストップウォッチ）。目標3秒以内
+2) 読まれた値がV1の「正解」と同じか
+3) 買い物カード（T030）で「判定不可」になるか
+4) ツーリングサポーター案内中でも、両方の音声が聞き取れるか
+5) 2枚撮影（既定）と1枚撮影（手順5の3・4を省く）の秒数の差
+自動記録：UED →「判定記録を書き出す」→ このアプリの日報タブで取り込み（latencyMsは記録時のみ）</pre>
+<div class="res" data-id="G-SC1" data-opts="合格,不合格,未実施"></div>
+<h3>iPhone標準OCRのベンチ（120枚）</h3>
+<p class="mut">ZIPの cards フォルダ（合成120枚＋ナビ3枚、正解はファイル名）をiCloud Driveに置き、docs/SHORTCUTS.md の「ベンチ」ショートカットを実行。結果の文をメモ欄に貼ってください。</p>
+<div class="res" data-id="G-OCR-APPLE"></div></div>
+
+<div class="card" id="v7"><h2>V7 オートメーション（ボタンなし起動の可否）</h2>
+<p class="mut">a) 「スクリーンショットを撮ったとき」トリガーが iOS 27.2.1 で選べるか、確認なしで「配達アシスト」相当が動くか（合成カードでサイド＋音量上）。b) 「通知を受信したとき」トリガー：Scriptableの通知を対象に作成し、UED →「通知トリガー試験」で合成通知を出す。別アプリ前面で読み上げまで動くか、通知の本文が入力に入るかを記録。Uberの通知を対象にするのはG-UBER確認後です。</p>
+<div class="res" data-id="G-AUTO-SHOT"></div><div class="res" data-id="G-AUTO-NOTIFY"></div></div>
+
+<div class="card"><h2>記録の書き出し</h2><p class="mut">端末条件と結果のみ（個人情報なし）。</p><button class="s" id="vx">検証記録CSV</button>
+<div id="vlog" class="log"></div></div>
+</main>
+<div id="cardWrap"><canvas id="cardCv" width="1080" height="1500"></canvas><button class="s close" id="cardClose">閉じる</button></div>
+<div id="toast"></div>
+<script src="engine.js"></script>
+<script src="verify.js"></script>
+</body>
+</html>

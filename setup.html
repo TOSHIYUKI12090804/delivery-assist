@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1216">
+<title>導入ガイド - 配達判定アシスト</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<style>
+body{padding-bottom:30px}
+ol{padding-left:1.3em;margin:6px 0}li{margin:6px 0;line-height:1.55}
+.code{font-family:ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 8px;display:inline-block;margin:2px 0;word-break:break-all}
+.step{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;width:28px;height:28px;text-align:center;line-height:28px;margin-right:6px}
+.ok{color:var(--ok);font-weight:700}.ng{color:var(--ng);font-weight:700}
+table td,table th{text-align:left}
+</style>
+</head>
+<body>
+<header><div class="brand">導入ガイド</div><a href="index.html"><button class="s">アプリへ</button></a></header>
+<main>
+<div class="card"><h2>全体の流れ（約20分・すべて無料）</h2>
+<p class="mut">プログラミングの知識は不要です。上から順に、停車中・自宅で行ってください。コピーボタンで必要な文字やコードを写せます。</p>
+<table><tr><th>部品</th><th>役割</th><th>必須</th></tr>
+<tr><td>このアプリ（ホーム画面）</td><td>設定・日報・分析・手入力の判定・ツーサポへ送る</td><td>必須</td></tr>
+<tr><td>Scriptable（無料アプリ）</td><td>画面の文字から報酬・時間・距離を取り出して判定</td><td>判定の自動化に必須</td></tr>
+<tr><td>ショートカット（iPhone標準）</td><td>アクションボタン1回で、撮影→文字認識→判定→読み上げ／ツーサポへ</td><td>必須</td></tr>
+</table></div>
+
+<div class="card"><h2><span class="step">1</span>このアプリをホーム画面に追加</h2>
+<p id="st1"></p>
+<ol><li>Safariでこのページのアドレスを開く</li><li>下の共有ボタン（□↑）→「ホーム画面に追加」→「追加」</li><li>以後はホーム画面の「配達判定」から開く（Safariとは保存場所が別です）</li></ol></div>
+
+<div class="card"><h2><span class="step">2</span>アプリの設定</h2>
+<ol><li>「設定」タブ → <b>変動維持費（円/km）</b>を入力（オイル・タイヤ・チェーン等。未入力だと「利益」を出せません）</li>
+<li>判定基準（最低 利益時給など）、読み上げの項目・言葉を好みに変更</li>
+<li><b>帰宅回廊</b>：各地域から自宅までの「分」「km」を、ツーリングサポーターで<b>原付（49cc）設定</b>のルート検索をして入力 →「原付」にチェック</li>
+<li>「設定を保存」</li></ol></div>
+
+<div class="card"><h2><span class="step">3</span>Scriptableを入れてコードを貼る</h2>
+<ol><li>App Storeで <a href="https://apps.apple.com/jp/app/scriptable/id1405459188" target="_blank" rel="noopener">Scriptable（無料）</a> を入れる</li>
+<li>下のボタンでコードをコピー<br><button class="b" id="cpUED">Scriptable用コード（UED）をコピー</button><span class="mut" id="cpUEDm"></span></li>
+<li>Scriptableを開く → 右上の「＋」→ 白い画面を長押し →「ペースト」</li>
+<li>上の題名（Untitled Script）をタップして名前を <span class="code">UED</span> にする →「完了」</li>
+<li>一覧の「UED」をタップ →「動作確認（合成カードで判定と住所送信）」→「おすすめ 900円 時給…」と https://maps.google.com/?q=… が表示されれば成功</li></ol>
+<p class="mut">ScriptableがiOS 27.2.1で動くことはまだ確認していません。動かない場合はREADMEの「Scriptableなしの代替」を使います。</p></div>
+
+<div class="card"><h2><span class="step">4</span>設定をScriptableへ渡す</h2>
+<ol><li><button class="b sec" id="cpCfg">設定コードをコピー</button><span class="mut" id="cpCfgm"></span></li>
+<li>Scriptableで「UED」→「設定コードを取り込む（PWAでコピーしたもの）」</li></ol>
+<p class="mut">設定を変えたら、もう一度コピー→取り込みします。自宅除外区域・記録は渡しません。</p></div>
+
+<div class="card"><h2><span class="step">5</span>ショートカット「配達アシスト」を作る（アクションボタン用）</h2>
+<p class="mut">ショートカットApp →「＋」→ 下の順にアクションを追加（検索欄に名前を入れると出ます）。[ ]は「変数」で、欄を長押し→直前のアクションの結果を選びます。</p>
+<ol>
+<li><b>スクリーンショットを撮る</b></li>
+<li><b>画像からテキストを抽出</b>（入力：スクリーンショット）</li>
+<li><b>スクリーンショットを撮る</b></li>
+<li><b>画像からテキストを抽出</b>（入力：2つ目のスクリーンショット）</li>
+<li><b>テキスト</b>：1行目に[2の抽出テキスト]、2行目に <span class="code">=====</span> <button class="s" data-cp="=====">コピー</button>、3行目に[4の抽出テキスト]</li>
+<li><b>スクリプトを実行</b>（Scriptable）：Script＝UED、Parameter＝5のテキスト、<b>Run In App＝オフ</b></li>
+<li><b>if</b>：6の結果が <span class="code">https://</span> <button class="s" data-cp="https://">コピー</button> で始まる
+  <ul><li><b>URL</b>（6の結果）→ <b>共有</b>（入力：URL）</li></ul>
+  その他の場合<ul><li><b>テキストを読み上げる</b>（6の結果、完了まで待機：オフ、言語：日本語、速度：好みで）</li></ul></li>
+<li>名前を「配達アシスト」にして保存 → 設定 → アクションボタン → ショートカット →「配達アシスト」</li></ol>
+<p class="mut">案件カードなら判定を読み上げ、住所の画面ならツーサポへ送ります。速度を優先する場合は3・4を省くと1枚で判定します（読み上げの最後に「1枚」）。<b>規約の利用根拠を確認するまでは、合成カードの画面でだけ動きます。</b></p></div>
+
+<div class="card"><h2><span class="step">6</span>ショートカット「ツーサポへ」（コピーした住所）— 実機確認済み</h2>
+<ol><li><b>ショートカットの入力を受け取る</b>（テキスト、入力がない場合：<b>クリップボードを取得</b>）</li>
+<li><b>URLエンコード</b>（入力：ショートカットの入力）</li>
+<li><b>テキスト</b>：<span class="code">https://maps.google.com/?q=</span><button class="s" data-cp="https://maps.google.com/?q=">コピー</button> の後ろに[URLエンコードされたテキスト]</li>
+<li><b>URL</b>（3のテキスト）→ <b>共有</b></li></ol>
+<p class="mut">住所の確認（区市名・番地・建物名の除去）もしたい場合は、2〜3の代わりに「テキスト」<span class="code">#navtext</span><button class="s" data-cp="#navtext">コピー</button>＋改行＋[入力] →「スクリプトを実行（UED）」→ 結果が https:// で始まれば URL→共有、それ以外は読み上げ。</p></div>
+
+<div class="card"><h2><span class="step">7</span>ショートカット「帰宅モード」「通常モード」</h2>
+<ol><li><b>テキスト</b>：<span class="code">#home</span><button class="s" data-cp="#home">コピー</button>（通常モード用は <span class="code">#normal</span><button class="s" data-cp="#normal">コピー</button>）</li>
+<li><b>スクリプトを実行</b>（UED、Parameter＝テキスト）→ <b>テキストを読み上げる</b></li></ol>
+<p class="mut">コントロールセンターやホーム画面に置くと、出発前に1タップで切り替えられます。</p></div>
+
+<div class="card"><h2><span class="step">8</span>操作を減らす設定</h2>
+<ol><li>共有シートのアプリ列を右端まで → 「その他」→「編集」→ ツーリングサポーターを「よく使う項目」の先頭へ</li>
+<li>ショートカットの初回実行で出る「スクリーンショットの許可」「Scriptableへの送信の許可」は「常に許可」</li>
+<li>ツーリングサポーターの設定で、車両を<b>原付（〜50cc）</b>にしておく</li></ol></div>
+
+<div class="card"><h2><span class="step">9</span>動作確認（合成カード）</h2>
+<ol><li><a href="verify.html#v1">検証ラボ V1</a> で「T033 ¥900／30分／9km」を全画面表示 → アクションボタン → 「おすすめ 900円 時給…」が聞こえる</li>
+<li>V1で「ナビ試験：お届け中（東京都庁の住所）」を全画面表示 → アクションボタン → 共有シート → ツーリングサポーター → 検索結果が西新宿2丁目8-1</li>
+<li>何秒かかったかを測り、検証ラボに記録</li></ol></div>
+</main>
+<div id="toast"></div>
+<script src="engine.js"></script>
+<script>
+{
+  const KEY = 'ued.v1';
+  const $ = (s) => document.querySelector(s);
+  const toast = (t) => { const el = $('#toast'); el.textContent = t; el.style.cssText = 'position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;opacity:1'; clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = 0; }, 2500); };
+  const standalone = !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+  $('#st1').innerHTML = standalone ? '<span class="ok">✔ ホーム画面版で開いています</span>' : '<span class="ng">まだSafariで開いています</span>（ホーム画面に追加してから、そちらで続けてください）';
+  async function copy(text, msgEl) { try { await navigator.clipboard.writeText(text); toast('コピーしました'); if (msgEl) msgEl.textContent = ' コピー済み（' + text.length.toLocaleString() + '文字）'; } catch (e) { toast('コピーできませんでした'); } }
+  document.querySelectorAll('[data-cp]').forEach((b) => b.onclick = () => copy(b.dataset.cp));
+  $('#cpUED').onclick = async () => {
+    // フォルダ直下（iPhoneからのアップロード）と scriptable/ フォルダ（PCから）の両方を探す
+    for (const path of ['UED.js', 'scriptable/UED.js']) {
+      try { const r = await fetch(path, { cache: 'no-store' }); if (!r.ok) continue; const t = await r.text(); if (!t.includes('Variables used by Scriptable')) continue; await copy(t, $('#cpUEDm')); return; } catch (e) { /* 次を試す */ }
+    }
+    toast('UED.js が見つかりません（UED.js もアップロードしたか確認）');
+  };
+  $('#cpCfg').onclick = () => {
+    let st = {}; try { st = (JSON.parse(localStorage.getItem(KEY)) || {}).settings || {}; } catch (e) { /* 既定 */ }
+    st = JSON.parse(JSON.stringify(st)); delete st.homeZone; delete st.vehicle;
+    if (!Object.keys(st).length) { toast('先に「設定」タブで保存してください'); return; }
+    copy('UEDCFG1' + JSON.stringify({ settings: st, app: UED.VERSION.app }), $('#cpCfgm'));
+  };
+}
+</script>
+</body>
+</html>
